@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Ficha Kardex do Produto</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="erp-container">
+    <header class="erp-header">
+      <div>
+        <h2 id="kardex-titulo">Ficha Kardex do Produto</h2>
+        <p id="kardex-subtitulo" style="color: #64748b; font-size: 0.9rem; margin-top: 4px;">Carregando histórico do item...</p>
+      </div>
+      <a href="estoque.html" class="btn-link">Voltar ao Estoque</a>
+    </header>
+
+    <!-- TABELA KARDEX DE MOVIMENTAÇÕES -->
+    <section class="card list-card">
+      <table class="data-table" id="tabela-kardex">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Origem</th>
+            <th>Tipo</th>
+            <th>Entrada</th>
+            <th>Saída</th>
+            <th>Custo Unit.</th>
+            <th>Saldo Acumulado</th>
+            <th>Motivo</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-kardex">
+          <!-- Renderizado via app.js com cálculo sequencial de saldo -->
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+

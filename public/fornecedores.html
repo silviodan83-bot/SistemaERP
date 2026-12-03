@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Fornecedores</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="erp-container">
+    <header class="erp-header">
+      <h2>Cadastro de Fornecedores</h2>
+      <a href="index.html" class="btn-link">Voltar ao Menu</a>
+    </header>
+
+    <!-- FORMULÁRIO (Visível para dono, gerente e estoque) -->
+    <section class="card form-card" id="secao-form-fornecedor">
+      <h3 id="form-titulo">Novo Fornecedor</h3>
+      <form id="form-fornecedor">
+        <input type="hidden" id="fornecedor-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fornecedor-nome">Razão Social / Nome *</label>
+            <input type="text" id="fornecedor-nome" required>
+          </div>
+          <div class="form-group">
+            <label for="fornecedor-contato">Pessoa de Contato</label>
+            <input type="text" id="fornecedor-contato">
+          </div>
+          <div class="form-group">
+            <label for="fornecedor-doc">CNPJ ou CPF *</label>
+            <input type="text" id="fornecedor-doc" required>
+            <small id="doc-erro" class="error-msg" style="display:none;">Dígito verificador inválido!</small>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fornecedor-telefone">Telefone</label>
+            <input type="text" id="fornecedor-telefone">
+          </div>
+          <div class="form-group">
+            <label for="fornecedor-email">E-mail</label>
+            <input type="email" id="fornecedor-email">
+          </div>
+          <div class="form-group">
+            <label for="fornecedor-cidade">Cidade</label>
+            <input type="text" id="fornecedor-cidade">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-salvar">Salvar</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancelar">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LISTAGEM -->
+    <section class="card list-card">
+      <div class="list-controls">
+        <input type="text" id="busca-input" placeholder="Buscar por fornecedor, contato ou CNPJ...">
+        <div class="filtro-status">
+          <label><input type="checkbox" id="filtro-inativos"> Mostrar inativos</label>
+        </div>
+      </div>
+
+      <table class="data-table" id="tabela-fornecedores">
+        <thead>
+          <tr>
+            <th>Fornecedor</th>
+            <th>Contato</th>
+            <th>Documento</th>
+            <th>Telefone</th>
+            <th>Cidade</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-fornecedores">
+          <!-- Render dinâmico -->
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <button id="btn-prev" class="btn btn-sm">Anterior</button>
+        <span id="page-info">Página 1</span>
+        <button id="btn-next" class="btn btn-sm">Próximo</button>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+

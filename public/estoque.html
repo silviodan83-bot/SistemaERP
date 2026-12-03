@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Posição de Estoque</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="erp-container">
+    <header class="erp-header">
+      <h2>Posição Geral de Estoque</h2>
+      <div class="header-actions">
+        <a href="ajuste.html" class="btn btn-primary" id="btn-novo-ajuste">+ Novo Ajuste</a>
+        <a href="index.html" class="btn-link" style="margin-left: 12px;">Voltar ao Menu</a>
+      </div>
+    </header>
+
+    <!-- LISTAGEM E FILTROS -->
+    <section class="card list-card">
+      <div class="list-controls">
+        <input type="text" id="busca-estoque" placeholder="Buscar por SKU ou nome do produto...">
+        <div class="filtro-status">
+          <label><input type="checkbox" id="filtro-abaixo-minimo"> Apenas abaixo do estoque mínimo</label>
+        </div>
+      </div>
+
+      <table class="data-table" id="tabela-estoque">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Produto</th>
+            <th>Unidade</th>
+            <th>Estoque Mínimo</th>
+            <th>Saldo Atual</th>
+            <th>Preço Venda</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-estoque">
+          <!-- Renderizado via app.js a partir da view estoque_saldo -->
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <button id="btn-prev" class="btn btn-sm">Anterior</button>
+        <span id="page-info">Página 1</span>
+        <button id="btn-next" class="btn btn-sm">Próximo</button>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+

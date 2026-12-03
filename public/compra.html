@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Entrada de Compra</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="erp-container">
+    <header class="erp-header">
+      <div>
+        <h2 id="compra-titulo">Compra #---</h2>
+        <span id="badge-status-compra" class="badge-ativo">Rascunho</span>
+      </div>
+      <a href="compras.html" class="btn-link">Voltar às Compras</a>
+    </header>
+
+    <section class="card form-card">
+      <form id="form-compra-cabecalho">
+        <input type="hidden" id="compra-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="compra-fornecedor">Fornecedor *</label>
+            <select id="compra-fornecedor" required></select>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ITENS DA COMPRA -->
+    <section class="card list-card">
+      <h3>Itens da Nota / Pedido</h3>
+      <table class="data-table" id="tabela-itens-compra">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Qtd</th>
+            <th>Custo Unit. (R$)</th>
+            <th>Subtotal</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-itens-compra"></tbody>
+      </table>
+
+      <div class="form-row" style="margin-top: 16px; justify-content: flex-end;">
+        <h3 id="compra-total-display">Total: R$ 0,00</h3>
+      </div>
+    </section>
+
+    <!-- DATAS DE VENCIMENTO DO BOLETO -->
+    <section class="card form-card" id="secao-vencimentos-boleto">
+      <h3>Vencimentos dos Boletos / Títulos a Pagar</h3>
+      <div id="container-vencimentos" class="form-row">
+        <div class="form-group">
+          <label>Vencimento Parcela 1</label>
+          <input type="date" class="input-vencimento" required>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-adicionar-parcela-boleto">+ Adicionar Parcela</button>
+    </section>
+
+    <!-- AÇÕES -->
+    <div class="form-actions" id="acoes-compra">
+      <button type="button" class="btn btn-secondary" id="btn-pedir-compra">Marcar como Pedida</button>
+      <button type="button" class="btn btn-primary" id="btn-receber-compra">Receber Compra (Entrada)</button>
+      <button type="button" class="btn btn-secondary" style="color: #dc2626;" id="btn-cancelar-compra">Cancelar Compra</button>
+    </div>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+

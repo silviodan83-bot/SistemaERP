@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Ajuste Manual de Estoque</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="erp-container">
+    <header class="erp-header">
+      <h2>Ajuste de Estoque (Entrada / Saída Manual)</h2>
+      <a href="estoque.html" class="btn-link">Voltar ao Estoque</a>
+    </header>
+
+    <section class="card form-card">
+      <h3>Novo Lançamento de Ajuste</h3>
+      <form id="form-ajuste">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ajuste-produto">Produto *</label>
+            <select id="ajuste-produto" required>
+              <option value="">Selecione o produto...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ajuste-origem">Tipo de Operação *</label>
+            <select id="ajuste-origem" required>
+              <option value="ajuste">Ajuste Manual</option>
+              <option value="inventario">Acerto de Inventário</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ajuste-sentido">Sentido do Movimento *</label>
+            <select id="ajuste-sentido" required>
+              <option value="entrada">Entrada (+)</option>
+              <option value="saida">Saída (-)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ajuste-quantidade">Quantidade *</label>
+            <input type="number" id="ajuste-quantidade" step="0.0001" min="0.0001" required placeholder="Quantidade positiva">
+          </div>
+          <div class="form-group">
+            <label for="ajuste-custo">Custo Unitário (R$)</label>
+            <input type="number" id="ajuste-custo" step="0.01" min="0" value="0.00">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" style="flex: 2;">
+            <label for="ajuste-motivo">Motivo Obrigatório *</label>
+            <input type="text" id="ajuste-motivo" required placeholder="Ex.: Avaria no transporte, sobra de contagem física, validade">
+            <small class="error-msg" id="erro-motivo" style="display:none;">O motivo é obrigatório para ajustes.</small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-gravar-ajuste">Gravar Movimento</button>
+          <a href="estoque.html" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Produtos e Serviços</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="erp-container">
+    <header class="erp-header">
+      <h2>Catálogo de Produtos & Serviços</h2>
+      <a href="index.html" class="btn-link">Voltar ao Menu</a>
+    </header>
+
+    <!-- FORMULÁRIO (Dono, Gerente, Estoque) -->
+    <section class="card form-card" id="secao-form-produto">
+      <h3 id="form-titulo">Novo Item</h3>
+      <form id="form-produto">
+        <input type="hidden" id="produto-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="produto-sku">SKU / Código Único *</label>
+            <input type="text" id="produto-sku" required>
+          </div>
+          <div class="form-group">
+            <label for="produto-nome">Nome do Produto/Serviço *</label>
+            <input type="text" id="produto-nome" required>
+          </div>
+          <div class="form-group">
+            <label for="produto-tipo">Tipo *</label>
+            <select id="produto-tipo" required>
+              <option value="produto">Produto</option>
+              <option value="servico">Serviço</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="produto-categoria">Categoria</label>
+            <select id="produto-categoria">
+              <option value="">Selecione uma categoria...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="produto-unidade">Unidade</label>
+            <input type="text" id="produto-unidade" value="UN" required>
+          </div>
+          <div class="form-group">
+            <label for="produto-preco">Preço de Venda (R$) *</label>
+            <input type="number" id="produto-preco" step="0.01" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- CUSTO MÉDIO: Escondido do vendedor via JS/CSS -->
+          <div class="form-group campo-sigiloso" id="grupo-custo-medio">
+            <label for="produto-custo">Custo Médio (R$)</label>
+            <input type="number" id="produto-custo" step="0.01" min="0" value="0.00">
+          </div>
+          <div class="form-group">
+            <label for="produto-estoque-min">Estoque Mínimo</label>
+            <input type="number" id="produto-estoque-min" step="0.01" min="0" value="0">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-salvar">Salvar</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancelar">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LISTAGEM -->
+    <section class="card list-card">
+      <div class="list-controls">
+        <input type="text" id="busca-input" placeholder="Buscar por SKU, nome ou categoria...">
+        <div class="filtro-status">
+          <label><input type="checkbox" id="filtro-inativos"> Mostrar inativos</label>
+        </div>
+      </div>
+
+      <table class="data-table" id="tabela-produtos">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Nome</th>
+            <th>Tipo</th>
+            <th>Unid.</th>
+            <th>Preço Venda</th>
+            <!-- Coluna de Custo Médio: Condicional por papel -->
+            <th class="col-sigilosa" id="th-custo-medio">Custo Médio</th>
+            <th>Estoque Mín.</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-produtos">
+          <!-- Render dinâmico -->
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <button id="btn-prev" class="btn btn-sm">Anterior</button>
+        <span id="page-info">Página 1</span>
+        <button id="btn-next" class="btn btn-sm">Próximo</button>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+

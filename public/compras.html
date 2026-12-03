@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Pedidos de Compra</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="erp-container">
+    <header class="erp-header">
+      <h2>Pedidos de Compra</h2>
+      <div>
+        <a href="compra.html" class="btn btn-primary">+ Nova Compra</a>
+        <a href="index.html" class="btn-link" style="margin-left: 12px;">Voltar ao Menu</a>
+      </div>
+    </header>
+
+    <section class="card list-card">
+      <div class="list-controls">
+        <input type="text" id="busca-compra" placeholder="Buscar por número ou fornecedor...">
+        <div class="filtro-status">
+          <label for="filtro-status-compra">Status:</label>
+          <select id="filtro-status-compra">
+            <option value="">Todos</option>
+            <option value="rascunho">Rascunho</option>
+            <option value="pedida">Pedida</option>
+            <option value="recebida">Recebida</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="data-table" id="tabela-compras">
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Data</th>
+            <th>Fornecedor</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-compras"></tbody>
+      </table>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+
