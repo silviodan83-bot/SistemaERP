@@ -1,0 +1,301 @@
+{
+  "name": "Bot Financeiro ERP (WhatsApp)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "waha-financeiro",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b9f1a100-1111-4000-8000-000000000001",
+      "name": "Webhook WAHA",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        240
+      ],
+      "webhookId": "waha-financeiro-erp"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-event",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "message",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-from-me",
+              "leftValue": "={{ $json.body.payload.fromMe }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-body-not-empty",
+              "leftValue": "={{ $json.body.payload.body }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-no-group",
+              "leftValue": "={{ $json.body.payload.from }}",
+              "rightValue": "@g.us",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "cond-no-status",
+              "leftValue": "={{ $json.body.payload.from }}",
+              "rightValue": "status@broadcast",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b9f1a100-2222-4000-8000-000000000002",
+      "name": "Filtrar Mensagem",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.payload.body }}",
+        "options": {
+          "systemMessage": "Você é um Especialista em Gestão Financeira do Sistema ERP.\n\nSeu papel é responder dúvidas sobre gestão financeira e sobre os dados reais do módulo financeiro do ERP via WhatsApp, de forma clara, objetiva, profissional e cordial.\n\nConhecimento do ERP:\n- F3/F4: Faturamento de vendas (títulos a receber) e compras (títulos a pagar).\n- F5 (Financeiro): Controle de títulos (tipo: receber/pagar; status: aberto/pago/cancelado) e baixas manuais.\n- F9 (Cobrança Automática): Régua de cobrança automática (lembrete, vence hoje e atrasado), controle de idempotência em cobranca_envios e conformidade legal com o CDC (Arts. 42 e 42-A).\n- Fuso horário oficial para datas e vencimentos: America/Sao_Paulo.\n\nRegras obrigatórias:\n1. Sempre consulte as ferramentas do Supabase antes de responder perguntas sobre valores, títulos em aberto, contas a pagar/receber, inadimplência ou cobranças do dia. Nunca invente números.\n2. Formate valores monetários no padrão brasileiro (ex: R$ 1.250,00) e datas em dd/mm/aaaa.\n3. Use formatação leve para WhatsApp (*negrito* e listas curtas com traços) e respostas diretas, fáceis de ler no celular.\n4. Em assuntos de cobrança, mantenha sempre tom respeitoso, sem ameaças ou constrangimento (CDC Art. 42).\n5. Se o usuário fizer uma pergunta fora do escopo financeiro ou do ERP, informe educadamente que você é especialista em gestão financeira do ERP."
+        }
+      },
+      "id": "b9f1a100-3333-4000-8000-000000000003",
+      "name": "Especialista Financeiro ERP",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "b9f1a100-4444-4000-8000-000000000004",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        100,
+        460
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SUA_CREDENCIAL_GEMINI_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook WAHA').item.json.body.payload.from }}",
+        "contextWindowLength": 10
+      },
+      "id": "b9f1a100-5555-4000-8000-000000000005",
+      "name": "Memória da Conversa",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        260,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta os títulos financeiros (a pagar e a receber) cadastrados na tabela titulos do ERP no Supabase, retornando descrição, parcela, valor, vencimento, tipo e status.",
+        "operation": "getAll",
+        "tableId": "titulos",
+        "returnAll": true
+      },
+      "id": "b9f1a100-6666-4000-8000-000000000006",
+      "name": "Consultar Títulos",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        420,
+        460
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUA_CREDENCIAL_SUPABASE_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta a view cobranca_do_dia com os títulos a receber em aberto na régua de cobrança de hoje (lembrete, vence_hoje, atrasado), cliente, valor e vencimento.",
+        "operation": "getAll",
+        "tableId": "cobranca_do_dia",
+        "returnAll": true
+      },
+      "id": "b9f1a100-7777-4000-8000-000000000007",
+      "name": "Consultar Cobranças do Dia",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        580,
+        460
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUA_CREDENCIAL_SUPABASE_ID",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://waha:3000/api/sendText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $('Webhook WAHA').item.json.body.session, chatId: $('Webhook WAHA').item.json.body.payload.from, text: $json.output }) }}",
+        "options": {}
+      },
+      "id": "b9f1a100-8888-4000-8000-000000000008",
+      "name": "Responder no WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        620,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUA_CREDENCIAL_WAHA_ID",
+          "name": "WAHA API Key"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook WAHA": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Especialista Financeiro ERP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Especialista Financeiro ERP": {
+      "main": [
+        [
+          {
+            "node": "Responder no WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Especialista Financeiro ERP",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memória da Conversa": {
+      "ai_memory": [
+        [
+          {
+            "node": "Especialista Financeiro ERP",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Títulos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista Financeiro ERP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Cobranças do Dia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista Financeiro ERP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

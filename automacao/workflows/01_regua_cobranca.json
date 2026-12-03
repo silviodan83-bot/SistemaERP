@@ -1,0 +1,148 @@
+{
+  "name": "Régua de cobrança",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "e2a1b3c4-1111-4000-8000-000000000001",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "cobranca_do_dia",
+        "returnAll": true
+      },
+      "id": "e2a1b3c4-2222-4000-8000-000000000002",
+      "name": "Ler cobranças",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUA_CREDENCIAL_SUPABASE_ID",
+          "name": "Supabase erp-dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "Loja Exemplo <cobranca@loja.test>",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.assunto }}",
+        "format": "text",
+        "text": "=Olá, {{ $json.cliente }}!\n\nIdentificamos a seguinte pendência financeira:\n- Referente a: {{ $json.descricao }} (parcela {{ $json.parcela }})\n- Valor: R$ {{ Number($json.valor).toFixed(2).replace('.', ',') }}\n- Vencimento: {{ $json.vencimento.split('-').reverse().join('/') }}\n\nSe você já realizou o pagamento, por favor desconsidere esta mensagem.\n\nAtenciosamente,\n{{ $json.loja }}\nCNPJ: {{ $json.loja_cnpj }}\nEndereço: {{ $json.loja_endereco }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e2a1b3c4-3333-4000-8000-000000000003",
+      "name": "Enviar e-mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "smtp": {
+          "id": "SUA_CREDENCIAL_SMTP_ID",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "cobranca_envios",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "empresa_id",
+              "fieldValue": "={{ $('Ler cobranças').item.json.empresa_id }}"
+            },
+            {
+              "fieldId": "titulo_id",
+              "fieldValue": "={{ $('Ler cobranças').item.json.titulo_id }}"
+            },
+            {
+              "fieldId": "etapa",
+              "fieldValue": "={{ $('Ler cobranças').item.json.etapa }}"
+            }
+          ]
+        }
+      },
+      "id": "e2a1b3c4-4444-4000-8000-000000000004",
+      "name": "Anotar envio",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        900,
+        280
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUA_CREDENCIAL_SUPABASE_ID",
+          "name": "Supabase erp-dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Ler cobranças",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler cobranças": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail": {
+      "main": [
+        [
+          {
+            "node": "Anotar envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
