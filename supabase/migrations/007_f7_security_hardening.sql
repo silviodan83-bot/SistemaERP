@@ -338,6 +338,9 @@ GRANT EXECUTE ON FUNCTION public.cancelar_compra(uuid, text) TO authenticated;
 
 -- 7. Bloquear DELETE em vendas faturadas e compras recebidas
 DROP POLICY IF EXISTS "Dono, Gerente e Vendedor inserem e editam vendas" ON public.vendas;
+DROP POLICY IF EXISTS "Dono, Gerente e Vendedor inserem vendas" ON public.vendas;
+DROP POLICY IF EXISTS "Dono, Gerente e Vendedor editam vendas abertas" ON public.vendas;
+DROP POLICY IF EXISTS "Dono e Gerente excluem apenas orcamentos" ON public.vendas;
 CREATE POLICY "Dono, Gerente e Vendedor inserem vendas" ON public.vendas
     FOR INSERT WITH CHECK (public.tem_papel(empresa_id, ARRAY['dono', 'gerente', 'vendedor']) AND status IN ('orcamento', 'pedido'));
 CREATE POLICY "Dono, Gerente e Vendedor editam vendas abertas" ON public.vendas
@@ -347,6 +350,9 @@ CREATE POLICY "Dono e Gerente excluem apenas orcamentos" ON public.vendas
     FOR DELETE USING (public.tem_papel(empresa_id, ARRAY['dono', 'gerente']) AND status = 'orcamento');
 
 DROP POLICY IF EXISTS "Dono, Gerente e Estoque gerenciam compras" ON public.compras;
+DROP POLICY IF EXISTS "Dono, Gerente e Estoque inserem compras" ON public.compras;
+DROP POLICY IF EXISTS "Dono, Gerente e Estoque editam compras abertas" ON public.compras;
+DROP POLICY IF EXISTS "Dono e Gerente excluem apenas rascunhos de compra" ON public.compras;
 CREATE POLICY "Dono, Gerente e Estoque inserem compras" ON public.compras
     FOR INSERT WITH CHECK (public.tem_papel(empresa_id, ARRAY['dono', 'gerente', 'estoque']) AND status IN ('rascunho', 'pedida'));
 CREATE POLICY "Dono, Gerente e Estoque editam compras abertas" ON public.compras
@@ -354,3 +360,25 @@ CREATE POLICY "Dono, Gerente e Estoque editam compras abertas" ON public.compras
     WITH CHECK (status IN ('rascunho', 'pedida'));
 CREATE POLICY "Dono e Gerente excluem apenas rascunhos de compra" ON public.compras
     FOR DELETE USING (public.tem_papel(empresa_id, ARRAY['dono', 'gerente']) AND status = 'rascunho');
+
+-- 8. Hardening de search_path e permissões em todas as funções SECURITY DEFINER legadas (F1–F4)
+ALTER FUNCTION public.fn_obter_proximo_numero(uuid, text)  SET search_path = public, pg_temp;
+ALTER FUNCTION public.fn_proteger_preco_venda_vendedor()   SET search_path = public, pg_temp;
+ALTER FUNCTION public.fn_validar_movimento_estoque()       SET search_path = public, pg_temp;
+ALTER FUNCTION public.fn_venda_atribuir_numero()           SET search_path = public, pg_temp;
+ALTER FUNCTION public.fn_proteger_status_vendas()          SET search_path = public, pg_temp;
+ALTER FUNCTION public.fn_compra_atribuir_numero()          SET search_path = public, pg_temp;
+ALTER FUNCTION public.fn_proteger_status_compras()         SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.fn_proteger_preco_venda_vendedor() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fn_validar_movimento_estoque()     FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fn_venda_atribuir_numero()         FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fn_proteger_status_vendas()        FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fn_compra_atribuir_numero()        FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fn_proteger_status_compras()       FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fn_bloquear_itens_venda_fechada()  FROM PUBLIC, anon, authenticated;
+
+-- 9. View estoque_saldo: somente SELECT para authenticated, zero para anon
+REVOKE ALL ON public.estoque_saldo FROM anon;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.estoque_saldo FROM PUBLIC, authenticated;
+GRANT SELECT ON public.estoque_saldo TO authenticated;

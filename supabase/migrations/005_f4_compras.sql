@@ -55,15 +55,19 @@ create table if not exists public.compra_itens (
 alter table public.compra_itens enable row level security;
 
 -- 4. POLÍTICAS RLS PARA COMPRAS E ITENS
+drop policy if exists "Todos da empresa leem compras" on public.compras;
 create policy "Todos da empresa leem compras" on public.compras
     for select using (public.tem_papel(empresa_id, null));
 
+drop policy if exists "Dono, Gerente e Estoque gerenciam compras" on public.compras;
 create policy "Dono, Gerente e Estoque gerenciam compras" on public.compras
     for all using (public.tem_papel(empresa_id, array['dono', 'gerente', 'estoque']));
 
+drop policy if exists "Todos da empresa leem itens de compra" on public.compra_itens;
 create policy "Todos da empresa leem itens de compra" on public.compra_itens
     for select using (public.tem_papel(empresa_id, null));
 
+drop policy if exists "Dono, Gerente e Estoque gerenciam itens de compra" on public.compra_itens;
 create policy "Dono, Gerente e Estoque gerenciam itens de compra" on public.compra_itens
     for all using (public.tem_papel(empresa_id, array['dono', 'gerente', 'estoque']));
 

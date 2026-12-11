@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar · Simples Sistemas e Gestão</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <main class="login">
+    <section class="card" aria-labelledby="titulo-login">
+      <div class="marca"><img src="assets/logo.svg" alt=""> Simples</div>
+      <h1 id="titulo-login">Entrar</h1>
+      <div id="aviso" aria-live="polite"></div>
+      <form id="form-login" novalidate>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" autocomplete="current-password" required minlength="6">
+        </div>
+        <button class="btn" type="submit" id="btn-entrar" style="width:100%">Entrar</button>
+      </form>
+    </section>
+  </main>
+  <script type="module">
+    import { supabase, estado } from './app.js';
+    const aviso = document.getElementById('aviso');
+    const btn = document.getElementById('btn-entrar');
+    if (!supabase) {
+      aviso.innerHTML = estado.erro('Sistema sem configuração de servidor.', 'Preencha assets/config.js.');
+      btn.disabled = true;
+    } else {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) location.replace('index.html');
+    }
+    document.getElementById('form-login').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value;
+      if (!email || !senha) { aviso.innerHTML = estado.erro('Preencha e-mail e senha.', ''); return; }
+      btn.disabled = true; btn.classList.add('carregando');
+      const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+      btn.disabled = false; btn.classList.remove('carregando');
+      if (error) { aviso.innerHTML = estado.erro('E-mail ou senha não conferem.', 'Confira os dados e tente de novo.'); return; }
+      location.replace('index.html');
+    });
+  </script>
+</body>
+</html>

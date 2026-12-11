@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simples Sistemas e Gestão</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <div class="shell">
+    <aside class="menu" aria-label="Menu principal">
+      <div class="marca"><img src="assets/logo.svg" alt=""> Simples</div>
+      <nav id="menu-telas" aria-label="Telas"></nav>
+      <div class="usuario">
+        <div id="empresa-nome"></div>
+        <div id="usuario-nome" style="opacity:.85"></div>
+        <button type="button" id="btn-sair" class="btn btn-sec">Sair</button>
+      </div>
+    </aside>
+    <main id="conteudo" class="conteudo" tabindex="-1"></main>
+  </div>
+  <script type="module">
+    import { iniciar } from './app.js';
+    await Promise.allSettled([
+      './telas/cadastros/index.js',
+      './telas/estoque/index.js',
+      './telas/vendas/index.js',
+      './telas/compras/index.js',
+      './telas/financeiro/index.js',
+      './telas/fiscal/index.js',
+      './telas/crm/index.js',
+      './telas/relatorios/index.js',
+      './telas/organizacao/index.js',
+    ].map((m) => import(m)));
+    await iniciar();
+  </script>
+</body>
+</html>

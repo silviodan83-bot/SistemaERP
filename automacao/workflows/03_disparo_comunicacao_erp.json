@@ -1,0 +1,279 @@
+{
+  "name": "Disparo Comunicação ERP (WhatsApp Evolution & E-mail + Callback)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "erp-comunicacao-disparo",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "d3000001-1111-4000-8000-000000000001",
+      "name": "Webhook Disparo ERP",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [160, 280],
+      "webhookId": "erp-comunicacao-disparo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "has-org",
+              "leftValue": "={{ $json.body.organization_id || $json.body.empresa_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "has-idem",
+              "leftValue": "={{ $json.body.chave_idempotencia }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "d3000001-2222-4000-8000-000000000002",
+      "name": "Validar Payload",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [380, 280]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "canal-wa",
+              "leftValue": "={{ $json.body.canal }}",
+              "rightValue": "whatsapp",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "d3000001-3333-4000-8000-000000000003",
+      "name": "Canal WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [600, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/org-{{ $('Webhook Disparo ERP').item.json.body.organization_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Webhook Disparo ERP').item.json.body.destinatario, text: $('Webhook Disparo ERP').item.json.body.conteudo }) }}",
+        "options": {}
+      },
+      "id": "d3000001-4444-4000-8000-000000000004",
+      "name": "Enviar WhatsApp (Evolution)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [840, 160],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUA_CREDENCIAL_EVOLUTION_ID",
+          "name": "Evolution API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "Simples ERP <noreply@simplesserp.local>",
+        "toEmail": "={{ $('Webhook Disparo ERP').item.json.body.destinatario }}",
+        "subject": "={{ $('Webhook Disparo ERP').item.json.body.assunto || 'Comunicação Simples ERP' }}",
+        "format": "text",
+        "text": "={{ $('Webhook Disparo ERP').item.json.body.conteudo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d3000001-5555-4000-8000-000000000005",
+      "name": "Enviar E-mail (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [840, 380],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "smtp": {
+          "id": "SUA_CREDENCIAL_SMTP_ID",
+          "name": "SMTP Mailpit"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Webhook Disparo ERP').item.json.body.callback_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-n8n-callback",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ organization_id: $('Webhook Disparo ERP').item.json.body.organization_id, mensagem_id: $('Webhook Disparo ERP').item.json.body.mensagem_id, chave_idempotencia: $('Webhook Disparo ERP').item.json.body.chave_idempotencia, status: 'entregue', n8n_execution_id: $execution.id }) }}",
+        "options": {}
+      },
+      "id": "d3000001-6666-4000-8000-000000000006",
+      "name": "Callback Entregue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 200],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUA_CREDENCIAL_N8N_CALLBACK_ID",
+          "name": "ERP Webhook Secret (x-n8n-secret)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Webhook Disparo ERP').item.json.body.callback_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-n8n-callback",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ organization_id: $('Webhook Disparo ERP').item.json.body.organization_id, mensagem_id: $('Webhook Disparo ERP').item.json.body.mensagem_id, chave_idempotencia: $('Webhook Disparo ERP').item.json.body.chave_idempotencia, status: 'erro', erro_detalhe: $json.error?.message || 'Falha no envio externo pelo n8n.', n8n_execution_id: $execution.id }) }}",
+        "options": {}
+      },
+      "id": "d3000001-7777-4000-8000-000000000007",
+      "name": "Callback Erro",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 420],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUA_CREDENCIAL_N8N_CALLBACK_ID",
+          "name": "ERP Webhook Secret (x-n8n-secret)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Disparo ERP": {
+      "main": [
+        [
+          {
+            "node": "Validar Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Payload": {
+      "main": [
+        [
+          {
+            "node": "Canal WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Canal WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp (Evolution)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar E-mail (SMTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar WhatsApp (Evolution)": {
+      "main": [
+        [
+          {
+            "node": "Callback Entregue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar E-mail (SMTP)": {
+      "main": [
+        [
+          {
+            "node": "Callback Entregue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Callback Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "name": "Régua de cobrança",
+  "name": "Régua de cobrança (Multi-empresa)",
   "nodes": [
     {
       "parameters": {
@@ -16,10 +16,7 @@
       "name": "Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [
-        240,
-        300
-      ]
+      "position": [200, 300]
     },
     {
       "parameters": {
@@ -31,10 +28,7 @@
       "name": "Ler cobranças",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
-      "position": [
-        460,
-        300
-      ],
+      "position": [420, 300],
       "credentials": {
         "supabaseApi": {
           "id": "SUA_CREDENCIAL_SUPABASE_ID",
@@ -44,11 +38,21 @@
     },
     {
       "parameters": {
-        "fromEmail": "Loja Exemplo <cobranca@loja.test>",
+        "jsCode": "return items.map((item) => {\n  const j = item.json;\n  const orgId = j.empresa_id || j.organization_id;\n  const chaveIdempotencia = `cobranca-${orgId}-${j.titulo_id}-${j.etapa}`;\n  const valorFmt = Number(j.valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\n  const vencFmt = String(j.vencimento || '').split('-').reverse().join('/');\n  const corpo = j.etapa === 'atrasado'\n    ? `Olá, ${j.cliente}. A fatura referente a ${j.descricao} (parcela ${j.parcela}, ${valorFmt}) venceu em ${vencFmt}. Veja a segunda via ou responda este e-mail.\\n\\nAtenciosamente,\\n${j.loja}`\n    : `Olá, ${j.cliente}. A fatura referente a ${j.descricao} (parcela ${j.parcela}, ${valorFmt}) tem vencimento em ${vencFmt}. Caso já tenha pago, desconsidere este aviso.\\n\\nAtenciosamente,\\n${j.loja}`;\n  return {\n    json: {\n      ...j,\n      organization_id: orgId,\n      chave_idempotencia: chaveIdempotencia,\n      corpo_mensagem: corpo\n    }\n  };\n});"
+      },
+      "id": "e2a1b3c4-2500-4000-8000-000000000009",
+      "name": "Preparar chave e mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.loja }} <noreply@simplesserp.local>",
         "toEmail": "={{ $json.email }}",
         "subject": "={{ $json.assunto }}",
         "format": "text",
-        "text": "=Olá, {{ $json.cliente }}!\n\nIdentificamos a seguinte pendência financeira:\n- Referente a: {{ $json.descricao }} (parcela {{ $json.parcela }})\n- Valor: R$ {{ Number($json.valor).toFixed(2).replace('.', ',') }}\n- Vencimento: {{ $json.vencimento.split('-').reverse().join('/') }}\n\nSe você já realizou o pagamento, por favor desconsidere esta mensagem.\n\nAtenciosamente,\n{{ $json.loja }}\nCNPJ: {{ $json.loja_cnpj }}\nEndereço: {{ $json.loja_endereco }}",
+        "text": "={{ $json.corpo_mensagem }}\n\nCNPJ: {{ $json.loja_cnpj || 'Não informado' }}\nEndereço: {{ $json.loja_endereco || '' }}",
         "options": {
           "appendAttribution": false
         }
@@ -57,10 +61,7 @@
       "name": "Enviar e-mail",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
-      "position": [
-        680,
-        300
-      ],
+      "position": [860, 300],
       "onError": "continueErrorOutput",
       "credentials": {
         "smtp": {
@@ -77,15 +78,15 @@
           "fieldValues": [
             {
               "fieldId": "empresa_id",
-              "fieldValue": "={{ $('Ler cobranças').item.json.empresa_id }}"
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.organization_id }}"
             },
             {
               "fieldId": "titulo_id",
-              "fieldValue": "={{ $('Ler cobranças').item.json.titulo_id }}"
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.titulo_id }}"
             },
             {
               "fieldId": "etapa",
-              "fieldValue": "={{ $('Ler cobranças').item.json.etapa }}"
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.etapa }}"
             }
           ]
         }
@@ -94,10 +95,117 @@
       "name": "Anotar envio",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
-      "position": [
-        900,
-        280
-      ],
+      "position": [1100, 220],
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUA_CREDENCIAL_SUPABASE_ID",
+          "name": "Supabase erp-dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "comunicacao_mensagens",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "empresa_id",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.organization_id }}"
+            },
+            {
+              "fieldId": "canal",
+              "fieldValue": "email"
+            },
+            {
+              "fieldId": "destinatario",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.email }}"
+            },
+            {
+              "fieldId": "assunto",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.assunto }}"
+            },
+            {
+              "fieldId": "conteudo",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.corpo_mensagem }}"
+            },
+            {
+              "fieldId": "chave_idempotencia",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.chave_idempotencia }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "entregue"
+            },
+            {
+              "fieldId": "n8n_execution_id",
+              "fieldValue": "={{ $execution.id }}"
+            }
+          ]
+        }
+      },
+      "id": "e2a1b3c4-5555-4000-8000-000000000005",
+      "name": "Registrar log entregue",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1320, 220],
+      "credentials": {
+        "supabaseApi": {
+          "id": "SUA_CREDENCIAL_SUPABASE_ID",
+          "name": "Supabase erp-dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "tableId": "comunicacao_mensagens",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "empresa_id",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.organization_id }}"
+            },
+            {
+              "fieldId": "canal",
+              "fieldValue": "email"
+            },
+            {
+              "fieldId": "destinatario",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.email }}"
+            },
+            {
+              "fieldId": "assunto",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.assunto }}"
+            },
+            {
+              "fieldId": "conteudo",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.corpo_mensagem }}"
+            },
+            {
+              "fieldId": "chave_idempotencia",
+              "fieldValue": "={{ $('Preparar chave e mensagem').item.json.chave_idempotencia }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "erro"
+            },
+            {
+              "fieldId": "erro_detalhe",
+              "fieldValue": "={{ $json.error?.message || 'Falha no envio SMTP.' }}"
+            },
+            {
+              "fieldId": "n8n_execution_id",
+              "fieldValue": "={{ $execution.id }}"
+            }
+          ]
+        }
+      },
+      "id": "e2a1b3c4-6666-4000-8000-000000000006",
+      "name": "Registrar erro entrega",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1100, 400],
       "credentials": {
         "supabaseApi": {
           "id": "SUA_CREDENCIAL_SUPABASE_ID",
@@ -122,6 +230,17 @@
       "main": [
         [
           {
+            "node": "Preparar chave e mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar chave e mensagem": {
+      "main": [
+        [
+          {
             "node": "Enviar e-mail",
             "type": "main",
             "index": 0
@@ -138,7 +257,24 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Registrar erro entrega",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar envio": {
+      "main": [
+        [
+          {
+            "node": "Registrar log entregue",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

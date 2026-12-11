@@ -138,22 +138,28 @@ create table if not exists public.titulos (
 alter table public.titulos enable row level security;
 
 -- POLÍTICAS RLS
+drop policy if exists "Todos leem vendas da sua empresa" on public.vendas;
 create policy "Todos leem vendas da sua empresa" on public.vendas
     for select using (public.tem_papel(empresa_id, null));
 
+drop policy if exists "Dono, Gerente e Vendedor inserem e editam vendas" on public.vendas;
 create policy "Dono, Gerente e Vendedor inserem e editam vendas" on public.vendas
     for all using (public.tem_papel(empresa_id, array['dono', 'gerente', 'vendedor']))
     with check (status in ('orcamento', 'pedido'));
 
+drop policy if exists "Todos leem itens de venda da sua empresa" on public.venda_itens;
 create policy "Todos leem itens de venda da sua empresa" on public.venda_itens
     for select using (public.tem_papel(empresa_id, null));
 
+drop policy if exists "Dono, Gerente e Vendedor inserem e editam itens de venda" on public.venda_itens;
 create policy "Dono, Gerente e Vendedor inserem e editam itens de venda" on public.venda_itens
     for all using (public.tem_papel(empresa_id, array['dono', 'gerente', 'vendedor']));
 
+drop policy if exists "Dono, Gerente e Financeiro leem todos os titulos" on public.titulos;
 create policy "Dono, Gerente e Financeiro leem todos os titulos" on public.titulos
     for select using (public.tem_papel(empresa_id, array['dono', 'gerente', 'financeiro']));
 
+drop policy if exists "Vendedor le apenas titulos a receber" on public.titulos;
 create policy "Vendedor le apenas titulos a receber" on public.titulos
     for select using (public.tem_papel(empresa_id, array['vendedor']) and tipo = 'receber');
 
